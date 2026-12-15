@@ -16,7 +16,6 @@ if [ "${1:-}" = "update" ]; then
     shift
     # Start clean so baselines of deleted stories do not linger.
     rm -rf tests/__screenshots__
-    # Runs the whole suite, so a passing update also proves the branch is green.
-    exec npx playwright test --update-snapshots "$@"
+    exec npx playwright test --project=visual --update-snapshots "$@"
 fi
 exec npx playwright test "$@"

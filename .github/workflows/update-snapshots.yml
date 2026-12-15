@@ -17,7 +17,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
-  statuses: write
+  actions: write
 
 jobs:
   update:
@@ -53,17 +53,11 @@ jobs:
           git push origin "HEAD:$BRANCH"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Pushes made with the workflow token do not start CI. The step above
-      # already ran the whole suite against the new baselines, so record that
-      # result on the new commit.
-      - name: Report status on the new commit
+      # Pushes made with the workflow token do not start other workflows,
+      # so start CI for the new commit explicitly.
+      - name: Start CI on the new commit
         if: steps.commit.outputs.pushed == 'true'
-        run: |
-          gh api "repos/${{ github.repository }}/statuses/$(git rev-parse HEAD)" \
-            -f state=success \
-            -f context="Tests (baseline update)" \
-            -f description="Full suite passed while re-rendering the baselines" \
-            -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: gh workflow run ci.yml --ref "$BRANCH" || echo "::warning::Could not start CI; push a commit or re-run it manually."
 
       - name: Remove the label
         if: github.event_name == 'pull_request'
