@@ -7,6 +7,8 @@ module.exports = defineConfig({
     testDir: 'tests',
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
+    // In CI a missing baseline is a failure, never silently created.
+    updateSnapshots: process.env.CI ? 'none' : 'missing',
     reporter: [[process.env.CI ? 'github' : 'list'], ['html', {open: 'never'}]],
 
     // One baseline per story, no per-platform suffix: baselines are only ever

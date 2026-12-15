@@ -1,0 +1,64 @@
+name: Update visual baselines
+
+# Approve a visual change: add the `update-snapshots` label to a pull request
+# (or run this workflow manually on a branch). The baselines are re-rendered
+# in the pinned container and committed to the branch, where the changed
+# images can be reviewed in the pull request diff.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+concurrency:
+  group: update-snapshots-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    name: Re-render baselines
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'update-snapshots' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+
+      - name: Re-render baselines
+        run: bash scripts/run-tests.sh update
+
+      - name: Commit baselines
+        id: commit
+        run: |
+          git add -A tests/__screenshots__
+          if git diff --cached --quiet; then
+            echo "Baselines are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update visual baselines"
+          git push origin "HEAD:$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with the workflow token do not start other workflows,
+      # so start CI for the new commit explicitly.
+      - name: Start CI on the new commit
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run ci.yml --ref "$BRANCH" || echo "::warning::Could not start CI; push a commit or re-run it manually."
+
+      - name: Remove the label
+        if: github.event_name == 'pull_request'
+        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/update-snapshots" || true

@@ -11,7 +11,10 @@
     "build": "npm run build:js && npm run build:backends",
     "gallery": "python -m gallery",
     "test": "playwright test",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "test:visual": "bash scripts/run-tests.sh",
+    "test:visual:update": "bash scripts/run-tests.sh update",
+    "new-component": "node scripts/new-component.js"
   },
   "author": "Lachlan Teale <lachlan.teale@gmail.com>",
   "license": "GPLV3",
