@@ -76,12 +76,18 @@ This creates the component, its stories and its spec, and registers it in
 1. Fill in the component. Destructure every Dash-only prop (`setProps`,
    `n_clicks`, `value`, ...) so it is not spread onto the MUI component.
    Document each prop: the comments become the Python docstrings.
-2. Give defaults as default parameters, not `defaultProps`. As with Dash's own
+2. Match the real components as closely as possible. Expose every prop of the
+   MUI component (including those it inherits, e.g. from `ButtonBase`) and
+   every prop of the equivalent `dash.html` / `dcc` component, with the same
+   names and behaviour. Leave out only what cannot be sent from Python: props
+   that take React components, refs or functions. List those in a comment
+   above `propTypes`. `Button.react.js` is the reference.
+3. Give defaults as default parameters, not `defaultProps`. As with Dash's own
    components, a callback receives `None` for such a prop until it is first set.
-3. Add a story for each visual state: variants, colors, sizes, disabled.
+4. Add a story for each visual state: variants, colors, sizes, disabled.
    A story that needs a callback declares it in the same module.
-4. Write behaviour tests against those stories.
-5. `npm run build && npm test`, then open a pull request and label it
+5. Write behaviour tests against those stories.
+6. `npm run build && npm test`, then open a pull request and label it
    `update-snapshots` to create the baselines.
 
 One component per commit.
