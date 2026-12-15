@@ -1,2 +1,2 @@
-# dash is required to call `build:py`
-dash[dev]>=2.0.0
+# dash[dev] provides `dash-generate-components`, used by `npm run build`.
+dash[dev]>=3.0.0
