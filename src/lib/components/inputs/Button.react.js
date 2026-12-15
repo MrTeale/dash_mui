@@ -1,15 +1,25 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Button as RealComponent } from '../../LazyLoader';
+import { Button as MUIButton } from '@mui/material';
 
 /**
  * A Material UI Button component.
  */
 const Button = (props) => {
+    const {id, setProps, children, ...rest} = props;
+
+    const increment = () => {
+        setProps({n_clicks: props.n_clicks + 1});
+    }
+
     return (
-        <React.Suspense fallback={null}>
-            <RealComponent {...props}/>
-        </React.Suspense>
+        <MUIButton
+            id={id}
+            onClick={increment}
+            {...rest}
+        >
+            {children}
+        </MUIButton>
     );
 };
 
@@ -144,6 +154,3 @@ Button.propTypes = {
 };
 
 export default Button;
-
-export const defaultProps = Button.defaultProps;
-export const propTypes = Button.propTypes;

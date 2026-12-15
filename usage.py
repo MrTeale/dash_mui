@@ -16,4 +16,4 @@ def on_click(n_clicks):
     return f"Button clicked {n_clicks} times"
 
 if __name__ == '__main__':
-    app.run_server(debug=True)
+    app.run(debug=True)
