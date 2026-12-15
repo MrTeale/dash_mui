@@ -1,0 +1,34 @@
+body {
+    margin: 0;
+    padding: 24px;
+    font-family: system-ui, sans-serif;
+    color: #1f2933;
+    background: #f4f5f7;
+}
+
+h1 {
+    margin: 8px 0 24px;
+}
+
+.story {
+    margin-bottom: 24px;
+}
+
+.story-name {
+    margin: 0 0 6px;
+    font: 600 13px/1.4 ui-monospace, monospace;
+    color: #52606d;
+}
+
+/* Fixed width so screenshots do not depend on the browser window. */
+.story-canvas {
+    box-sizing: border-box;
+    width: 720px;
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #e4e7eb;
+}

@@ -8,7 +8,10 @@
     "prepublishOnly": "npm run validate-init",
     "build:js": "webpack --mode production",
     "build:backends": "dash-generate-components ./src/lib/components dash_mui -p package-info.json --ignore \\.test\\.",
-    "build": "npm run build:js && npm run build:backends"
+    "build": "npm run build:js && npm run build:backends",
+    "gallery": "python -m gallery",
+    "test": "playwright test",
+    "test:report": "playwright show-report"
   },
   "author": "Lachlan Teale <lachlan.teale@gmail.com>",
   "license": "GPLV3",
@@ -21,6 +24,7 @@
     "@babel/core": "^7.22.1",
     "@babel/preset-env": "^7.22.2",
     "@babel/preset-react": "^7.22.3",
+    "@playwright/test": "1.66.0",
     "babel-loader": "^9.1.2",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",

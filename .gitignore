@@ -414,3 +414,7 @@ src/DashMui.jl
 NAMESPACE
 man/
 .Rbuildignore
+
+# Playwright
+playwright-report/
+test-results/
