@@ -1,37 +1,26 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Button as MUIButton } from '@mui/material';
+import MUIButton from '@mui/material/Button';
 
 /**
- * A Material UI Button component.
+ * A Material UI Button.
+ *
+ * Use `n_clicks` as a callback `Input` to react to clicks.
+ * See https://mui.com/material-ui/react-button/ for the visual options.
  */
-const Button = (props) => {
-    const {id, setProps, children, ...rest} = props;
-
-    const increment = () => {
-        setProps({n_clicks: props.n_clicks + 1});
-    }
-
+const Button = ({id, setProps, n_clicks = 0, children, ...muiProps}) => {
     return (
         <MUIButton
             id={id}
-            onClick={increment}
-            {...rest}
+            {...muiProps}
+            onClick={() => setProps({n_clicks: n_clicks + 1})}
         >
             {children}
         </MUIButton>
     );
 };
 
-Button.defaultProps = {
-    n_clicks: 0,
-    persisted_props: ['value'],
-    persistence_type: 'local'
-};
-
-/** Props not implemented:
- *  - component - The component used for the root node. Either a string to use a DOM element or a component.
- */
+/* MUI props not exposed: `component`, `focusVisibleClassName`, `type`. */
 Button.propTypes = {
     /**
      * The ID of this component, used to identify dash components
@@ -41,58 +30,44 @@ Button.propTypes = {
     id: PropTypes.string,
 
     /**
-     * Dash-assigned callback that gets fired when the value changes.
-     */
-    setProps: PropTypes.func,
-
-    /**
-     * Used to allow user interactions in this component to be persisted when
-     * the component - or the page - is refreshed. If `persisted` is truthy and
-     * hasn't changed from its previous value, any `persisted_props` that the
-     * user has changed while using the app will keep those changes, as long as
-     * the new prop value also matches what was given originally.
-     * Used in conjunction with `persistence_type` and `persisted_props`.
-     */
-    persistence: PropTypes.oneOfType(
-        [PropTypes.bool, PropTypes.string, PropTypes.number]
-    ),
-
-    /**
-     * Properties whose user interactions will persist after refreshing the
-     * component or the page.
-     */
-    persisted_props: PropTypes.arrayOf(PropTypes.oneOf(['value'])),
-
-    /**
-     * Where persisted user changes will be stored:
-     * memory: only kept in memory, reset on page refresh.
-     * local: window.localStorage, data is kept after the browser quit.
-     * session: window.sessionStorage, data is cleared once the browser quit.
-     */
-    persistence_type: PropTypes.oneOf(['local', 'session', 'memory']),
-
-
-    /**
      * The content of the button.
      */
     children: PropTypes.node,
 
     /**
+     * The number of times the button has been clicked.
+     */
+    n_clicks: PropTypes.number,
+
+    /**
+     * CSS class name(s) applied to the root element.
+     */
+    className: PropTypes.string,
+
+    /**
      * Override or extend the styles applied to the component.
-     * See [CSS API](https://mui.com/material-ui/api/button/#css) for more details.
+     * See [CSS API](https://mui.com/material-ui/api/button/#classes) for more details.
      */
     classes: PropTypes.object,
 
     /**
-     * The color of the component. It supports both default and custom theme colours.
+     * The color of the component. It supports both default and custom theme colors.
      */
     color: PropTypes.oneOfType([
-        PropTypes.oneOf(['inherit', 'primary', 'secondary', 'success', 'error', 'info', 'warning']),
-        PropTypes.string
+        PropTypes.oneOf([
+            'inherit',
+            'primary',
+            'secondary',
+            'success',
+            'error',
+            'info',
+            'warning',
+        ]),
+        PropTypes.string,
     ]),
 
     /**
-     * If `true`, the button will be disabled.
+     * If `true`, the button is disabled.
      */
     disabled: PropTypes.bool,
 
@@ -102,12 +77,12 @@ Button.propTypes = {
     disableElevation: PropTypes.bool,
 
     /**
-     * If `true`, the  keyboard focus ripple will be disabled.
+     * If `true`, the keyboard focus ripple is disabled.
      */
     disableFocusRipple: PropTypes.bool,
 
     /**
-     * If `true`, the ripple effect will be disabled.
+     * If `true`, the ripple effect is disabled.
      */
     disableRipple: PropTypes.bool,
 
@@ -117,18 +92,34 @@ Button.propTypes = {
     endIcon: PropTypes.node,
 
     /**
-     * If `true`, the button will take up the full width of its container.
+     * If `true`, the button takes up the full width of its container.
      */
     fullWidth: PropTypes.bool,
 
     /**
      * The URL to link to when the button is clicked.
-     * If defined, an `a` element will be used as the root node.
+     * If defined, an `a` element is used as the root node.
      */
     href: PropTypes.string,
 
     /**
-     * The size of the button. `small` is equivalent to the dense button styling.
+     * If `true`, the loading indicator is shown and the button is disabled.
+     */
+    loading: PropTypes.bool,
+
+    /**
+     * Element shown while `loading` is `true`. Defaults to a circular spinner.
+     */
+    loadingIndicator: PropTypes.node,
+
+    /**
+     * Where the loading indicator sits. `start` and `end` only apply
+     * when the matching `startIcon` or `endIcon` is set.
+     */
+    loadingPosition: PropTypes.oneOf(['center', 'start', 'end']),
+
+    /**
+     * The size of the button.
      */
     size: PropTypes.oneOf(['small', 'medium', 'large']),
 
@@ -138,9 +129,20 @@ Button.propTypes = {
     startIcon: PropTypes.node,
 
     /**
+     * Inline CSS styles applied to the root element.
+     */
+    style: PropTypes.object,
+
+    /**
      * The system prop that allows defining system overrides as well as additional CSS styles.
+     * See https://mui.com/system/getting-started/the-sx-prop/.
      */
     sx: PropTypes.object,
+
+    /**
+     * Where to open the link when `href` is set, e.g. `_blank`.
+     */
+    target: PropTypes.string,
 
     /**
      * The variant to use.
@@ -148,9 +150,20 @@ Button.propTypes = {
     variant: PropTypes.oneOf(['text', 'outlined', 'contained']),
 
     /**
-     * The number of times the button has been clicked
+     * Wildcard `aria-*` attributes, e.g. `aria-label`.
      */
-    n_clicks: PropTypes.number,
+    'aria-*': PropTypes.string,
+
+    /**
+     * Wildcard `data-*` attributes.
+     */
+    'data-*': PropTypes.string,
+
+    /**
+     * Dash-assigned callback that should be called to report property changes
+     * to Dash, to make them available for callbacks.
+     */
+    setProps: PropTypes.func,
 };
 
 export default Button;
