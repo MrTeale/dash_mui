@@ -49,6 +49,23 @@ stories = {
         href="https://mui.com/",
         target="_blank",
     ),
+    "internal-link": mui.Button(
+        "Stay in the app", id="button-internal", href="/button?visited=1"
+    ),
+    "dash-props": [
+        mui.Button("Timestamp", id="button-timestamp", variant="outlined"),
+        mui.Button("Not counted", id="button-uncounted", disable_n_clicks=True),
+        mui.Button(
+            "Submit",
+            id="button-native",
+            type="submit",
+            name="action",
+            value="save",
+            title="Save the form",
+            tabIndex=3,
+        ),
+        html.Span(id="button-dash-props-output"),
+    ],
     "click-counter": [
         mui.Button("Click me", id="button-counter", variant="contained"),
         mui.Button("Disabled", id="button-counter-disabled", disabled=True),
@@ -65,3 +82,13 @@ stories = {
 def _count(n_clicks, n_clicks_disabled):
     # As with dash.html.Button, n_clicks is None until the first click.
     return f"Clicked {n_clicks or 0} times (disabled: {n_clicks_disabled or 0})"
+
+
+@callback(
+    Output("button-dash-props-output", "children"),
+    Input("button-timestamp", "n_clicks_timestamp"),
+    Input("button-uncounted", "n_clicks"),
+)
+def _dash_props(timestamp, uncounted):
+    stamped = "yes" if timestamp and timestamp > 0 else "no"
+    return f"timestamp: {stamped}, uncounted: {uncounted or 0}"
